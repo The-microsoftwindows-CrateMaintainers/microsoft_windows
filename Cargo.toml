@@ -2,6 +2,14 @@
 name = "microsoft_windows"
 version = "0.1.0"
 edition = "2024"
+authors = ["Vanna Serey Vattanac <vannasereyvattanac@outlook.com>"]
+license = "MIT"
+repository = "https://github.com/vanna2017code/microsoft_windows"
+description = """
+A Rust library for modeling Microsoft Windows releases.
+It validates release metadata and manages records in memory but it does not inspect or modify the host operating system.
+It provides a collection for adding, finding, and updating release records.
+"""
 
 [dependencies]
 thiserror = "2"

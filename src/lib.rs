@@ -1,3 +1,15 @@
+//! In-memory data model and collection for Microsoft Windows release metadata.
+//!
+//! `microsoft_windows` validates names, build labels, NT versions, internal
+//! build numbers, and release years. It does not query or modify Windows.
+//! Future features may read system data, but official functions are not
+//! permitted to send data to servers or modify, add, or delete system
+//! components.
+//!
+//! See the [README](https://github.com/vanna2017code/microsoft_windows/blob/main/README.md)
+//! for examples and API details. See [the don't-worry guide](https://github.com/vanna2017code/microsoft_windows/blob/main/dont-worry.md)
+//! for the project's current data, network, and system behavior.
+
 use std::collections::HashMap;
 use std::collections::hash_map::Entry;
 use std::fmt;
@@ -8,12 +20,14 @@ use std::str::FromStr;
 // Errors
 // ---------------------------------------------------------------------------
 
+/// An error returned while reading a field from a release.
 #[derive(Debug, thiserror::Error)]
 pub enum FieldGetError {
     #[error("CRITICAL ERROR: Invalid field")]
     InvalidFieldAccess,
 }
 
+/// An error returned while validating or assigning a release field.
 #[derive(Debug, thiserror::Error)]
 pub enum FieldSetError {
     #[error("CRITICAL ERROR: Invalid field, or value has the wrong type")]
@@ -26,6 +40,7 @@ pub enum FieldSetError {
     InvalidValue,
 }
 
+/// An error returned by collection operations.
 #[derive(Debug, thiserror::Error)]
 pub enum ReleasesError {
     #[error("CRITICAL ERROR: Release already exists: {0}")]
@@ -47,6 +62,7 @@ pub enum ReleasesError {
 pub struct NonBlank(String);
 
 impl NonBlank {
+    /// Creates a trimmed, whitespace-validated string.
     pub fn new(s: impl Into<String>) -> Result<Self, FieldSetError> {
         let s = s.into();
         let t = s.trim();
@@ -57,6 +73,7 @@ impl NonBlank {
         }
     }
 
+    /// Returns the stored text without surrounding whitespace.
     pub fn as_str(&self) -> &str {
         &self.0
     }
@@ -77,6 +94,7 @@ pub struct Version {
 }
 
 impl Version {
+    /// Creates a version whose major and minor components are both preserved.
     pub fn new(major: u32, minor: u32) -> Result<Self, FieldSetError> {
         if major == 0 && minor == 0 {
             Err(FieldSetError::SetValIsZeroOrBlank)
@@ -161,6 +179,7 @@ impl From<f64> for FieldValue {
 // MicrosoftWindows
 // ---------------------------------------------------------------------------
 
+/// A validated Microsoft Windows release record.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MicrosoftWindows {
     name: NonBlank,
@@ -171,6 +190,11 @@ pub struct MicrosoftWindows {
 }
 
 impl MicrosoftWindows {
+    /// Creates a validated release record from its name, build, version,
+    /// internal build number, and release year.
+    ///
+    /// The name and build must contain text, and the numeric fields must
+    /// describe non-zero values within their supported Rust widths.
     /// The one place raw input is checked. Returns an error instead of
     /// panicking, and every field of the result is valid by construction.
     pub fn release(
@@ -191,6 +215,7 @@ impl MicrosoftWindows {
     }
 
     /// Derived on demand, so it can never go stale: "10.0.22621".
+    /// Returns the NT version and internal build formatted together.
     pub fn internal_verstring(&self) -> String {
         format!("{}.{}", self.internal_version, self.internal_build)
     }
@@ -198,10 +223,15 @@ impl MicrosoftWindows {
     /// The identity of a release, e.g. "Windows 7 SP1" or "Windows 7 6000".
     /// No single field is unique (Windows 10 and 11 share 10.0, service packs
     /// share their base build number), so the key is built from name + build.
+    /// Returns the release name and build label joined as one display label.
     pub fn label(&self) -> String {
         format!("{} {}", self.name, self.build)
     }
 
+    /// Reads a supported field by name and returns it as text.
+    ///
+    /// Supported names are `name`, `build`, `internal_version`,
+    /// `internal_build`, `internal_verstring`, and `year`.
     pub fn get_field(&self, field: &str) -> Result<String, FieldGetError> {
         Ok(match field {
             "name" => self.name.to_string(),
@@ -215,6 +245,10 @@ impl MicrosoftWindows {
     }
 
     /// On error the release is left unchanged.
+    /// Validates and updates one supported field.
+    ///
+    /// Text, version, and integer values are accepted according to the
+    /// selected field name. A failed update leaves the record unchanged.
     pub fn set_field(
         &mut self,
         field: &str,
@@ -247,17 +281,20 @@ impl MicrosoftWindows {
 
 /// Releases keyed by `MicrosoftWindows::label()`. The key is derived from the
 /// data, so nobody has to pick a unique field, and renames re-key safely.
+/// An in-memory collection of release records keyed by their derived labels.
 #[derive(Debug, Default)]
 pub struct Releases {
     map: HashMap<String, MicrosoftWindows>,
 }
 
 impl Releases {
+    /// Creates an empty release collection.
     pub fn new() -> Self {
         Self::default()
     }
 
     /// Rejects duplicates instead of silently overwriting.
+    /// Inserts a release unless its derived label is already present.
     pub fn insert(&mut self, release: MicrosoftWindows) -> Result<(), ReleasesError> {
         match self.map.entry(release.label()) {
             Entry::Vacant(e) => {
@@ -268,28 +305,37 @@ impl Releases {
         }
     }
 
+    /// Returns a shared reference to the release with `label`, if present.
     pub fn get(&self, label: &str) -> Option<&MicrosoftWindows> {
         self.map.get(label)
     }
 
+    /// Removes and returns the release with `label`, if present.
     pub fn remove(&mut self, label: &str) -> Option<MicrosoftWindows> {
         self.map.remove(label)
     }
 
+    /// Returns the number of release records in the collection.
     pub fn len(&self) -> usize {
         self.map.len()
     }
 
+    /// Reports whether the collection contains no release records.
     pub fn is_empty(&self) -> bool {
         self.map.is_empty()
     }
 
+    /// Returns an iterator over labels and their corresponding releases.
     pub fn iter(&self) -> impl Iterator<Item = (&String, &MicrosoftWindows)> {
         self.map.iter()
     }
 
     /// Edit a release by label. If the edit changes `name` or `build`, the
     /// entry is re-keyed. On any error, the collection is left unchanged.
+    /// Updates a stored release and rekeys it if name or build changes.
+    ///
+    /// The original entry is restored under its original label if validation
+    /// fails or the new label collides with another release.
     pub fn set_field(
         &mut self,
         label: &str,
