@@ -1,5 +1,5 @@
 # microsoft_windows
-
+<img width="3072" height="2048" alt="image" src="https://github.com/user-attachments/assets/d74f96d0-5469-4030-9d07-462b7cf66ec6" />
 `microsoft_windows` is a small Rust library for modeling Microsoft Windows
 release metadata. It keeps each release's name, build label, NT version,
 internal build number, and year together in a validated record. You can group
