@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact | microsoft_windows library crate</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: Bahnschrift, sans-serif;
+      background: #fff;
+      color: #16232e;
+    }
+
+    /* Top navbar */
+    .navbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 0 32px 0 0;  /* no space above, below or left of the logo */
+      background: #16324f;
+    }
+
+    .navbar a {
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .logo img { height: 64px; width: auto; }
+
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      list-style: none;
+    }
+
+    .nav-links a:hover { text-decoration: underline; }
+
+    /* Picture with text inside */
+    .hero {
+      position: relative;
+      height: 450px;
+      background: #000;
+    }
+
+    .hero img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .hero-text {
+      position: absolute;
+      inset: 0;                 /* covers the whole picture */
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      text-align: center;
+      color: #fff;
+    }
+
+    .hero-text h1 {
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      margin-bottom: 12px;
+    }
+
+    .hero-text p { font-size: 1.2rem; }
+
+    /* About section under the picture */
+    .about {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 56px 24px 72px;
+      line-height: 1.65;
+    }
+
+    .about h2 {
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      line-height: 1.25;
+      color: #16324f;
+      margin-bottom: 20px;
+    }
+
+    .about h3 {
+      margin: 32px 0 8px;
+      color: #16324f;
+    }
+
+    /* Descriptions alternate: left, right, left, right */
+    .bio { width: 60%; }
+
+    .bio:nth-of-type(even) {
+      margin-left: auto;        /* pushes the block to the right */
+      text-align: right;
+    }
+
+    @media (max-width: 600px) {
+      .bio { width: 85%; }
+    }
+
+    /* Line between the intro and the descriptions */
+    .about hr {
+      border: 0;
+      height: 2px;
+      background: linear-gradient(to right, transparent, #16324f 25%, #16324f 75%, transparent);
+      margin-top: 32px;
+    }
+
+    /* Descriptions fade in and out on scroll */
+    .bio.hidden { opacity: 0; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .bio { transition: opacity 0.8s ease; }
+    }
+
+    /* Try it now */
+    .try code { font-family: Bahnschrift, sans-serif; }  /* same font as the page */
+    .try { margin-top: 56px; }
+    .try p { margin: 16px 0 8px; }
+    .try a { color: #16324f; }
+
+    .try pre {
+      overflow-x: auto;         /* long lines scroll inside the box */
+      padding: 16px;
+      border-radius: 6px;
+      background: #16324f;
+      color: #fff;
+    }
+
+    /* Any problems? */
+    .problems { margin-top: 56px; }
+    .problems p { margin-top: 16px; }
+    .problems a { color: #16324f; }
+
+    .link { margin-top: 16px; }
+    .link a { color: #16324f; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="logo"><img src="data:image/png;base64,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" alt="">microsoft_windows library crate</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="#">About</a></li>
+      <li><a href="#">Services</a></li>
+      <li><a href="file:///D:/microsoft_windows/website/contact.html">Contact</a></li>
+    </ul>
+  </nav>
+
+  <main class="about">
+    <h2>Contact</h2>
+    <p>Have a question, found a bug or want to suggest something? Open an issue on the project's GitHub page.</p>
+    <p class="link"><a href="https://github.com/The-microsoftwindows-CrateMaintainers/microsoft_windows/issues">Open an issue on GitHub</a></p>
+  </main>
+
+</body>
+</html>
