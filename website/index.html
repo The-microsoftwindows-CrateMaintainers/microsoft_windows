@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>microsoft_windows library crate</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: Bahnschrift, sans-serif;
+      background: #fff;
+      color: #16232e;
+    }
+
+    /* Top navbar */
+    .navbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 0 32px 0 0;  /* no space above, below or left of the logo */
+      background: #16324f;
+    }
+
+    .navbar a {
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .logo img { height: 64px; width: auto; }
+
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      list-style: none;
+    }
+
+    .nav-links a:hover { text-decoration: underline; }
+
+    /* Picture with text inside */
+    .hero {
+      position: relative;
+      height: 450px;
+      background: #000;
+    }
+
+    .hero img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .hero-text {
+      position: absolute;
+      inset: 0;                 /* covers the whole picture */
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      text-align: center;
+      color: #fff;
+    }
+
+    .hero-text h1 {
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      margin-bottom: 12px;
+    }
+
+    .hero-text p { font-size: 1.2rem; }
+
+    /* About section under the picture */
+    .about {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 56px 24px 72px;
+      line-height: 1.65;
+    }
+
+    .about h2 {
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      line-height: 1.25;
+      color: #16324f;
+      margin-bottom: 20px;
+    }
+
+    .about h3 {
+      margin: 32px 0 8px;
+      color: #16324f;
+    }
+
+    /* Descriptions alternate: left, right, left, right */
+    .bio { width: 60%; }
+
+    .bio:nth-of-type(even) {
+      margin-left: auto;        /* pushes the block to the right */
+      text-align: right;
+    }
+
+    @media (max-width: 600px) {
+      .bio { width: 85%; }
+    }
+
+    /* Line between the intro and the descriptions */
+    .about hr {
+      border: 0;
+      height: 2px;
+      background: linear-gradient(to right, transparent, #16324f 25%, #16324f 75%, transparent);
+      margin-top: 32px;
+    }
+
+    /* Descriptions fade in and out on scroll */
+    .bio.hidden { opacity: 0; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .bio { transition: opacity 0.8s ease; }
+    }
+
+    /* Try it now */
+    .try code { font-family: Bahnschrift, sans-serif; }  /* same font as the page */
+    .try { margin-top: 56px; }
+    .try p { margin: 16px 0 8px; }
+    .try a { color: #16324f; }
+
+    .try pre {
+      overflow-x: auto;         /* long lines scroll inside the box */
+      padding: 16px;
+      border-radius: 6px;
+      background: #16324f;
+      color: #fff;
+    }
+
+    /* Any problems? */
+    .problems { margin-top: 56px; }
+    .problems p { margin-top: 16px; }
+    .problems a { color: #16324f; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="logo"><img src="data:image/png;base64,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" alt="">microsoft_windows library crate</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="#">About</a></li>
+      <li><a href="#">Services</a></li>
+      <li><a href="file:///D:/microsoft_windows/website/contact.html">Contact</a></li>
+    </ul>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-text">
+      <h1>A simple way to organize Windows releases</h1>
+      <p>A small Rust library for describing Microsoft Windows releases.<br>Validate each record and keep your collection organized in memory.</p>
+    </div>
+  </header>
+
+  <main class="about">
+    <h2>Windows release details, kept valid and organised in Rust</h2>
+    <p>microsoft_windows is a <em>small</em> Rust library for describing Microsoft Windows releases. Each record holds a release's name (what it's called, like Windows 11), build label (a nickname for one particular update, like 23H2), NT version (the number of the engine inside Windows), internal build number (a counter that says exactly which copy was made) and year (when it came out).</p>
+
+    <hr>
+
+    <div class="bio">
+      <h3>Checked before it's stored</h3>
+      <p><strong>Blank names and zero values are rejected</strong> when you create or change a record. If an update fails, the record <em>stays as it was</em>.</p>
+    </div>
+
+    <div class="bio">
+      <h3>Versions stay exact</h3>
+      <p>The two parts of an NT version are stored <em>separately</em>, so 6.1 and 6.10 remain <strong>different versions</strong>.</p>
+    </div>
+
+    <div class="bio">
+      <h3>A collection without silent overwrites</h3>
+      <p>Releases are filed under labels such as “Windows 11 23H2”. Adding a duplicate <strong>returns an error</strong>, and renaming a release through the collection <em>updates its label</em>.</p>
+    </div>
+
+    <div class="bio">
+      <h3>No sending, no changes</h3>
+      <p><strong>No current or future function</strong> in an official release will send data to servers, or modify, add or delete files or other system components. Future versions <em>may</em> read system data. This guarantee <strong>doesn't cover</strong> third-party forks or look-alike packages.</p>
+    </div>
+    <div class="bio">
+      <h3>Errors that explain themselves</h3>
+      <p>When a value is rejected, the library returns a <strong>typed error</strong>, so your program can decide what to tell the user.</p>
+    </div>
+    <div class="bio">
+      <h3>Easy to find and tidy up</h3>
+      <p>Look up a release by its <em>full label</em>, count what you have, go through the records one by one or remove the ones you no longer need.</p>
+    </div>
+    <div class="bio">
+      <h3>Kept in memory</h3>
+      <p>Records live in your running program. The library <strong>doesn't save them</strong> to a file or database, so where to store them is up to you.</p>
+    </div>
+    <section class="try">
+      <h2>Try it now</h2>
+      <p>Want to try? First, get <a href="https://rustup.rs">Rust installed</a>. Then:</p>
+
+      <p>1. Create a new project and open its folder.</p>
+      <pre><code>cargo new try_windows
+cd try_windows</code></pre>
+
+      <p>2. Add the crate under <code>[dependencies]</code> in <code>Cargo.toml</code>.</p>
+      <pre><code>microsoft_windows = { git = "https://github.com/vanna2017code/microsoft_windows" }</code></pre>
+
+      <p>3. Now test if the library works:<br>Paste this into <code>src/main.rs</code>, replacing what is there.</p>
+      <pre><code>use microsoft_windows::{MicrosoftWindows, Version};
+
+fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
+    let windows_11 = MicrosoftWindows::release(
+        "Windows 11", "23H2", Version::new(10, 0)?, 22631, 2023,
+    )?;
+
+    println!("{} ({})", windows_11.label(), windows_11.internal_verstring());
+    Ok(())
+}</code></pre>
+
+      <p>4. Run it.</p>
+      <pre><code>cargo run</code></pre>
+      <p>You should see <code>Windows 11 23H2 (10.0.22631)</code>.</p>
+
+      <hr>
+    </section>
+
+    <section class="problems">
+      <h2>Any problems?</h2>
+      <p>If you notice network activity (your computer talking to the internet when it shouldn't), unexpected system changes (settings acting differently without you asking), or a missing or modified file (something that has disappeared or been changed), check the rest of your application, its dependencies and the package version you installed.</p>
+      <p>Official releases <strong>aren't permitted</strong> to send data or modify, add or delete system components. Forks and look-alike packages aren't covered by that promise, so <strong>be careful</strong> with "full" or "mega" versions.</p>
+      <p>If the official source seems to contain sending or modification code, please <a href="https://github.com/The-microsoftwindows-CrateMaintainers/microsoft_windows/issues">report it on GitHub</a>.</p>
+    </section>
+  </main>
+
+  <script>
+    // Fade descriptions in and out as you scroll
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          // shown while at least half is in view, hidden otherwise
+          entry.target.classList.toggle('hidden', entry.intersectionRatio < 0.49);
+        });
+      }, { threshold: 0.5 });
+
+      document.querySelectorAll('.bio').forEach((bio) => {
+        bio.classList.add('hidden');
+        observer.observe(bio);
+      });
+    }
+  </script>
+
+</body>
+</html>
